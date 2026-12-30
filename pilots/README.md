@@ -36,10 +36,11 @@ Adapted from [Valorem Foundation’s pilot server](https://github.com/ValoremFou
 
 ## Start small
 
-Run the same local server as above. Only the following five new names are callable, alongside the two original tools. All return local results. No credentials, live provider submissions, bookings or payments.
+Run the same local server as above. Only the following six new names are callable, alongside the two original tools. All return local results. No credentials, live provider submissions, bookings or payments.
 
 | Tool | Example arguments | Result |
 | --- | --- | --- |
+| agentnet.checkout | `{"offer":"document_extract"}` | Single-call review. Proposed price, zero due, no upload or payment. Browser path is relative to the companion site build. |
 | agentnet.discover | `{}` | Three request pilots. Search with `{"query":"voice"}` or page the full roadmap with `{"query":"*","limit":10,"offset":0}` and follow next_offset. |
 | agentnet.describe | `{"offer":"rfq-brief"}` | Operation, scope, status and next tool |
 | agentnet.price | `{"offer":"rfq-brief"}` | Proposed USD cents, null if unavailable |

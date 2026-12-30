@@ -22,6 +22,7 @@ SEARCH = {'query':{'type':'string','maxLength':100},
           'offset':{'type':'integer','minimum':0},
           'limit':{'type':'integer','minimum':1,'maximum':20}}
 SPECS = {
+    'agentnet.checkout': ('Review proposed document extraction checkout in one call. Demo only. Never sends documents or money.', {'offer':{'type':'string','enum':['document_extract']}}),
     'agentnet.discover': ('Search the roadmap by ID, family or status. Defaults to the three request pilots. Use * for all pages.', SEARCH),
     'agentnet.describe': ('Read one roadmap entry and any request terms by exact offer ID.', OFFER),
     'agentnet.price': ('Read the proposed USD fee if available. No payment authorization.', OFFER),
@@ -37,6 +38,15 @@ def lookup(name, args, offers, config):
     fields = SPECS[name][1]
     if not isinstance(args,dict) or args.keys()-fields.keys():
         raise ValueError
+    if name=='agentnet.checkout':
+        if args != {'offer':DOCUMENT['operation']}:
+            raise ValueError
+        return {'id':DOCUMENT['operation'], 'mode':'review_only',
+                'status':INDEX[DOCUMENT['operation']]['status'],
+                'planned_price':DOCUMENT['planned_price'], 'due_now_atomic':'0',
+                'checkout_enabled':False, 'payment_requirements':None,
+                'browser_path':'/explore/en/#checkout',
+                'accepts_documents_over_mcp':False, 'submitted':False, 'paid':False}
     if fields is SEARCH:
         q, start, size = args.get('query',''), args.get('offset',0), args.get('limit',5)
         if type(start)!=int or type(size)!=int or start<0 or not 1<=size<=20 or not isinstance(q,str) or len(q)>100:

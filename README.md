@@ -32,7 +32,7 @@ Latest evidence dated 2026-12-29 · [How we count](docs/statistics.md) · [Capab
 
 **Checking an invoice?** [Inspect the document checker and proposed price](pilots/README.md#document-checker) through local MCP without sending document text.
 
-Start with [three requests and five discovery tools](pilots/README.md#start-small). Search the full roadmap only when you need it.
+Start with [three requests and six entry points](pilots/README.md#start-small). Search the full roadmap only when you need it.
 
 Imagine a contractor in Laredo needs a mobile crane on Thursday. Before asking for a price, the contractor wants to specify the operator, transport, insurance and quote expiry. Run this example to see the request an agent can prepare.
 
