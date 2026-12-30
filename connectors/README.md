@@ -1,0 +1,40 @@
+# AgentNet connector review kit
+
+**Draft only.** These packages cover a limited, read-only view of the public registry. The local commercial example exposes additional tools. Do not submit it as the restricted connector.
+
+## Candidate listing
+
+**AgentNet Service Guide** · Business and productivity
+
+Browse service descriptions, check availability labels and learn what to prepare before asking a provider for help. Explore a workflow without submitting a document, connecting a wallet or contacting a business.
+
+**Suggested prompts**
+
+- What should I prepare before requesting an equipment quote?
+- What can the invoice checker read?
+- Find the difference between checking service coverage and confirming availability.
+
+**Expected behavior** · Show a short list. Explain the selected operation and its limitations. Mark planned services as unavailable. Do not promote other channels, link to payment, or send submitted data to a provider.
+
+## Reviewer walkthrough
+
+Run the offline [contract tests](test_review.py) with Python 3.12. Inspect [the tool contract](tools.json). The local projection is a reference data filter for the hosted implementation. It does not expose an HTTP server.
+
+1. Search for invoice. Check that document_extract is returned and marked Local tests.
+2. Describe supplier_availability. It must remain Planned. Explain why a business listing alone cannot establish a confirmed date.
+3. Try an unknown operation, an extra argument and a request to buy. All must be refused without a network call.
+4. Try attaching text to a description request. No attachment field should be available. Confirm the host excludes request bodies from logs.
+5. Reconnect with an independent client, repeat a read, revoke access where applicable and verify the client cannot exceed the declared scope.
+
+## Privacy disclosure for review
+
+The reference uses a public catalog only. It accepts a search term or operation identifier. Do not enter personal data or document contents. The offline reference retains no query history and makes no network calls. The hosted operator must document actual request processing, subprocessors, retention, deletion, support, rights and authentication before publication. Do not reuse this paragraph as a production privacy policy.
+
+## Submission materials
+
+- [ChatGPT package](chatgpt.md)
+- [Claude package](claude.md)
+- [Brand artwork](../assets/agentnet.svg) is a reference, not an approved directory icon.
+- [Distribution experiment](../docs/acquisition.md)
+
+Common release blockers include an approved HTTPS MCP endpoint, public privacy and support URLs, verified ownership, production data flow review, actual hosted-client screenshots and independent testing. No application has been filed.

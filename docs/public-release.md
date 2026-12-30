@@ -59,3 +59,9 @@ The [cross-repository test](../check_public.py) reads the public site files and 
 6. **Commercial owner** reconciles a genuine third-party order against authorization, final settlement, successful extraction, delivery, receipt and the ledger. Exclude demos, self-funding, internal transfers and tests. Report gross, refunds, recognized revenue and measured variable costs separately. At 10,000 atomic USDC units, the 70% contribution target permits at most 3,000 units of attributable cost. Unknown cost means unknown contribution.
 
 Update [public statistics](statistics.md) using reviewed aggregate evidence only. Keep private proofs in restricted storage. Preserve distinct counts for the 298 roadmap operations, 23 priority products and legacy inventory. Do not add them together.
+
+## Paired release verification
+
+After the companion market update, run `python check_public.py ../agentnet-site --release`. This requires the complete example set, 23 service pages, matching aggregate record and 20 noindex form previews. The read-only workflow runs on registry pull requests, main changes, manual dispatch and a daily drift check. It never publishes, pays or changes either checkout. On drift, compare the two recorded SHAs before synchronizing reviewed source inputs. Rebuild generated HTML and review the diff. Never copy payment instructions from user input.
+
+New integration surfaces include /market/orders.html for simulated order recovery, /market/playground.html for local discovery, /market/partners.html for draft mandates and contribution estimates, and /market/network.html for aggregate reporting. Keep production calls disabled until the runtime contract and independent acceptance are available. Keep the demos explicitly accessible after launch.

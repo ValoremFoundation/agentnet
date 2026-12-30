@@ -1,0 +1,11 @@
+# ChatGPT review draft
+
+**Name** · AgentNet Service Guide
+
+**Short description** · Find business service descriptions and check which tasks are planned or locally testable.
+
+**Reviewer example** · Ask “Which invoice fields can I check?” The result should explain reference, date, issuer, total and currency. It must not invite a payment, accept the invoice or route users to a purchase link.
+
+**Access** · Only two read-only tools in [tools.json](tools.json). No identity, orders, credentials, payment information, external browsing or contact requests. Never expose the commercial tool list through this connector. Do not claim it can perform services.
+
+**Before submission** · Follow the [current platform guidelines](https://developers.openai.com/plugins/plugin-guidelines). Confirm eligibility, product naming, operator verification, privacy policy, support contact, current client requirements and actual remote behavior. Capture the real search, description and unavailable states. Reject the release if the host adds an outbound commerce link or private data to results.

@@ -1,0 +1,46 @@
+name: Public catalog and companion checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 10 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: public-pair-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: registry
+      - uses: actions/checkout@v6
+        with:
+          repository: ValoremFoundation/agentnet-site
+          ref: main
+          path: public-site
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - working-directory: registry
+        run: |
+          git rev-parse HEAD
+          git -C ../public-site rev-parse HEAD
+          python check.py
+          python test_review_checkout.py
+          python test_stats.py
+          node test_inspect.mjs
+          python connectors/test_review.py
+          python check_public.py ../public-site --release
