@@ -66,3 +66,28 @@ for name, payload in [("agentnet.discover", {"limit":21}), ("agentnet.purchase",
         continue
     raise AssertionError(name)
 print("Discovery, prices, descriptions, previews, intake and refusal checks passed")
+
+# Exercise the buyer view through stdio, including a closed checkout.
+msgs.clear()
+send('initialize', protocolVersion='2025-06-18', capabilities={}, clientInfo={'name':'checker','version':'1'})
+send('notifications/initialized')
+del msgs[-1]['id']
+for query in ['invoice','factura','fatura','facture','rechnung','发票']:
+    send('tools/call',name='agentnet.discover',arguments={'query':query,'limit':20})
+for tool in ['describe','price','purchase','preview']:
+    send('tools/call',name='agentnet.'+tool,arguments={'offer':'document_extract'})
+out = subprocess.run([sys.executable,str(root/'server.py')],input=''.join(json.dumps(m)+'\n' for m in msgs),
+                     text=True,capture_output=True,check=True,timeout=10)
+answers = [json.loads(s) for s in out.stdout.splitlines()]
+assert len(answers)==11
+def body(reply):
+    return json.loads(reply['result']['content'][0]['text'])
+for reply in answers[1:7]:
+    assert 'document_extract' in [r['id'] for r in body(reply)['items']]
+for reply in answers[7:9]:
+    item=body(reply)
+    assert item['planned_price']=={'asset':'USDC','amount_atomic':'10000','decimals':6,'basis':'per_document'}
+    assert item['payment_requirements'] is None and not item['checkout_available_here']
+    assert item['preview']['accepts_documents_over_mcp'] is False
+assert all('error' in reply for reply in answers[9:])
+print('Document discovery in six languages, price review and disabled checkout passed')
