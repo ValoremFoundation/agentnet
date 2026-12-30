@@ -22,6 +22,18 @@ def verify(site):
     rows=json.loads(read(site/'explore/catalog.js').removeprefix('const catalog=').removesuffix(';'))
     require(rows==[[op[k] for k in ('id','family','status')] for op in ops],'site catalog drift')
     market=site/'market'
+    if (market/'examples.txt').exists():
+        examples=dict(line.split('|',1) for line in read(market/'examples.txt').splitlines())
+        require(set(examples)==ids and len(set(examples.values()))==298,'example coverage')
+        require(json.loads(read(market/'commerce.json'))==json.loads(read(ROOT/'catalog/commerce.json')),'commerce snapshot drift')
+        inspector=read(market/'operation.html')
+        require(set(re.findall(r'data-operation="([^"]+)"',inspector))==ids,'inspector coverage')
+        for key in products:
+            require(key in read(market/(key+'.html')),key+' brief missing')
+        forms=list(market.glob('check-*.html'))
+        require(len(forms)==20 and all('noindex' in read(f) for f in forms),'review translation releases')
+    elif '--release' in sys.argv:
+        raise ValueError('Companion marketplace release missing')
     directory=read(market/'index.html')
     links=re.findall(r'href="operation.html\?id=([^"]+)"', directory)
     require(len(links)==298 and set(links)==ids,'missing or duplicate operation links')

@@ -81,6 +81,12 @@ The [298-operation roadmap](catalog/README.md) covers customer services and the 
 
 [Machine-readable roadmap](catalog/operations.json)　·　[Public marketplace feed](https://agentnet.advalorem.io/catalog.json)　·　[Release criteria](docs/readiness.md)
 
+## For builders and providers
+
+[Inspect a service](docs/agent-start.md) · [Connector review kits](connectors/README.md) · [First customer playbook](docs/acquisition.md)
+
+The [companion site source](https://github.com/ValoremFoundation/agentnet-site/tree/main/market) contains browser demonstrations. A sample receipt cannot prove a transfer or be redeemed. Use the dated release evidence above to assess availability.
+
 ## Release and integration
 
 [Public release checklist](docs/public-release.md) · [Connector and acquisition plan](docs/distribution.md) · [Compare the site to local MCP](check_public.py)
