@@ -28,6 +28,12 @@ Latest evidence dated 2026-12-29 · [How we count](docs/statistics.md) · [Capab
 
 <!-- stats:end -->
 
+### Try a document review in your terminal
+
+Run `node inspect-offer.mjs` from the repository root with Node 20+ and Python 3 installed. Compare the proposed **0.01 USDC** price with **zero due today**. No upload or wallet is involved.
+
+[Python and JavaScript quickstart](docs/agent-start.md) · [Review terms](docs/first-cent.md) · [Provider intake checklist](docs/agent-start.md#connect-a-local-client)
+
 ## Try a real workflow locally
 
 [Review the proposed 0.01 USDC offer](docs/first-cent.md) with one local MCP call or [find it by name in six languages](docs/first-cent.md#find-the-offer-by-name). No wallet required.
