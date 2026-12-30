@@ -1,6 +1,7 @@
 """Read-only MCP stdio server for AgentNet pilot requests. No network or disk writes."""
 import json
 import sys
+import discovery
 from pathlib import Path
 
 DATA = json.loads(Path(__file__).with_name("offers.json").read_text(encoding="utf-8"))
@@ -24,7 +25,14 @@ TOOLS = [
 ]
 
 
+TOOLS += discovery.TOOLS + [{**TOOLS[1], "name":"agentnet.preview"}]
+
+
 def call(name, args):
+    if name in discovery.SPECS:
+        return discovery.lookup(name, args, OFFERS, DATA)
+    if name == "agentnet.preview":
+        name = "prepare_request"
     if name == "list_pilots" and args == {}:
         return DATA
     if name != "prepare_request" or not isinstance(args, dict) or args.keys() != FIELDS.keys():

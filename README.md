@@ -30,6 +30,8 @@ Latest evidence dated 2026-12-29 · [How we count](docs/statistics.md) · [Capab
 
 ## Try a real workflow locally
 
+Start with [three requests and five discovery tools](pilots/README.md#start-small). Search the full roadmap only when you need it.
+
 Imagine a contractor in Laredo needs a mobile crane on Thursday. Before asking for a price, the contractor wants to specify the operator, transport, insurance and quote expiry. Run this example to see the request an agent can prepare.
 
 ```bash

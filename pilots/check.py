@@ -29,7 +29,7 @@ out = subprocess.run([sys.executable, str(root / "server.py")], check=True, time
 rows = [json.loads(line) for line in out.stdout.splitlines()]
 assert [r["id"] for r in rows] == [m["id"] for m in msgs if "id" in m]
 assert rows[0]["result"]["protocolVersion"] == "2025-06-18"
-assert [t["name"] for t in rows[1]["result"]["tools"]] == ["list_pilots", "prepare_request"]
+assert [t["name"] for t in rows[1]["result"]["tools"]] == ["list_pilots", "prepare_request", "agentnet.discover", "agentnet.describe", "agentnet.price", "agentnet.provider.register", "agentnet.preview"]
 data = json.loads(rows[2]["result"]["content"][0]["text"])
 assert data["status"] == "request_only" and data["x402"] == {"enabled": False, "accepts": []}
 assert len(data["offers"]) == 3
@@ -39,4 +39,30 @@ for row, reply in zip(data["offers"], rows[3:6]):
     assert row["id"] in result["draft"] and "Laredo" in result["draft"]
     assert not result["paid"] and not result["submitted"]
 assert all(r["error"]["code"] == -32602 for r in rows[6:])
-print("MCP stdio: 2 tools, 3 priced drafts, 5 invalid operations rejected")
+print("MCP stdio: 7 tools, 3 priced drafts, 5 invalid operations rejected")
+
+import server
+call = server.call
+assert call("agentnet.discover", {})["total"] == 3
+assert call("agentnet.provider.register", {})["submitted"] is False
+ids = []
+offset = 0
+while offset is not None:
+    page = call("agentnet.discover", {"query":"*", "offset":offset, "limit":20})
+    for row in page["items"]:
+        key = row["id"]
+        ids.append(key)
+        result = call("agentnet.describe", {"offer":key})
+        assert result["operation"]["status"] == row["status"]
+        assert call("agentnet.price", {"offer":key})["proposed_usd_cents"] == prices.get(key)
+        if key in prices:
+            assert not call("agentnet.preview", {**args,"offer":key})["submitted"]
+    offset = page["next_offset"]
+assert len(set(ids)) == len(ids) == 298
+for name, payload in [("agentnet.discover", {"limit":21}), ("agentnet.purchase",{}), ("agentnet.price",{"offer":"invalid"})]:
+    try:
+        call(name,payload)
+    except (KeyError,ValueError):
+        continue
+    raise AssertionError(name)
+print("Discovery, prices, descriptions, previews, intake and refusal checks passed")
