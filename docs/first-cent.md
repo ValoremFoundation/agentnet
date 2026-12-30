@@ -2,6 +2,36 @@
 
 Run `python3 review_checkout.py` from the repository root. On Windows run `py -3.12 review_checkout.py`. The standard library client starts our local server, negotiates MCP over stdio, and makes one read-only tool call. A nonzero exit means you should inspect the response before relying on this example.
 
+## Find the offer by name
+
+From the repository root, run one command with a public search term. The example does not need a wallet, a document or an API key.
+
+**macOS and Linux**
+
+```sh
+python3 review_checkout.py --discover invoice
+```
+
+**Windows PowerShell**
+
+```powershell
+py -3.12 review_checkout.py --discover factura
+```
+
+Try `invoice`, `factura`, `fatura`, `facture`, `Rechnung` or `发票`. Each example should lead to the same English JSON review. A broader query such as `document` also matches other services.
+
+The client reads `tools/list` and uses the offer IDs allowed by the checkout tool. It pages through `agentnet.discover` until it finds an eligible ID, then compares `agentnet.describe`, `agentnet.price` and `agentnet.checkout`. An unknown term or inconsistent terms stop the example with a nonzero exit. Run `python3 test_review_checkout.py` to exercise the discovery checks.
+
+| Response field | Expected value | Meaning |
+| --- | --- | --- |
+| `id` | `document_extract` | Selected by ID even when other results rank higher |
+| `planned_price.amount_atomic` | `"10000"` | Proposed 0.01 USDC per document |
+| `due_now_atomic` | `"0"` | Nothing is due for review |
+| `checkout_enabled` | `false` | Stop before payment |
+| `accepts_documents_over_mcp` | `false` | Keep documents out of tool arguments |
+
+If you already know the offer ID, omit `--discover` for the single-call path below. Both paths print the same checkout JSON.
+
 ## One request after initialization
 
 ```json

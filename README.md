@@ -30,7 +30,7 @@ Latest evidence dated 2026-12-29 · [How we count](docs/statistics.md) · [Capab
 
 ## Try a real workflow locally
 
-[Review the proposed 0.01 USDC offer](docs/first-cent.md) with one local MCP call. No wallet required.
+[Review the proposed 0.01 USDC offer](docs/first-cent.md) with one local MCP call or [find it by name in six languages](docs/first-cent.md#find-the-offer-by-name). No wallet required.
 
 **Checking an invoice?** [Inspect the document checker and proposed price](pilots/README.md#document-checker) through local MCP without sending document text.
 
