@@ -28,6 +28,12 @@ Latest evidence dated 2026-12-29 · [How we count](docs/statistics.md) · [Capab
 
 <!-- stats:end -->
 
+### Try a document review in your terminal
+
+Run `node inspect-offer.mjs` from the repository root with Node 20+ and Python 3 installed. Compare the proposed **0.01 USDC** price with **zero due today**. No upload or wallet is involved.
+
+[Python and JavaScript quickstart](docs/agent-start.md) · [Review terms](docs/first-cent.md) · [Provider intake checklist](docs/agent-start.md#connect-a-local-client)
+
 ## Try a real workflow locally
 
 [Review the proposed 0.01 USDC offer](docs/first-cent.md) with one local MCP call or [find it by name in six languages](docs/first-cent.md#find-the-offer-by-name). No wallet required.
@@ -74,6 +80,10 @@ The [298-operation roadmap](catalog/README.md) covers customer services and the 
 | [03　Transactions & recovery](catalog/tier-3.md) | **36** | Compare quotes, track fulfillment, retrieve receipts and resolve disputes |
 
 [Machine-readable roadmap](catalog/operations.json)　·　[Public marketplace feed](https://agentnet.advalorem.io/catalog.json)　·　[Release criteria](docs/readiness.md)
+
+## Release and integration
+
+[Public release checklist](docs/public-release.md) · [Connector and acquisition plan](docs/distribution.md) · [Compare the site to local MCP](check_public.py)
 
 ## Where this is going
 
