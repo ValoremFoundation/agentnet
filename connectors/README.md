@@ -38,3 +38,9 @@ The reference uses a public catalog only. It accepts a search term or operation 
 - [Distribution experiment](../docs/acquisition.md)
 
 Common release blockers include an approved HTTPS MCP endpoint, public privacy and support URLs, verified ownership, production data flow review, actual hosted-client screenshots and independent testing. No application has been filed.
+
+## Review packet
+
+Use [reviewer.json](reviewer.json) as an internal checklist, not a platform upload format. It links each listing to the same [icon](icon.svg), tools and reproducible test cases. Run `python connectors/check_package.py` from the repository root. Missing hosted evidence must stay blank until verified.
+
+For each platform, capture the actual hosted connector showing discovery, one service description and an unavailable operation. Include the client version, UTC timestamp, server release and a sanitized refusal result. Exclude private account names, keys and session identifiers. Record whether disconnect and revocation were tested. Obtain operator, support and privacy sign-off before any submission. Do not substitute the website playground for hosted-client screenshots.

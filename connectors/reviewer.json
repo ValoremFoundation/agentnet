@@ -1,0 +1,22 @@
+{
+  "stage": "internal_draft",
+  "display_name": "AgentNet Service Guide",
+  "icon": "icon.svg",
+  "tools": "tools.json",
+  "channels": {"ChatGPT":"chatgpt.md","Claude":"claude.md"},
+  "remote_endpoint": null,
+  "verified_operator": null,
+  "hosted_privacy_url": null,
+  "hosted_support_url": null,
+  "hosted_auth_review": null,
+  "independent_client_evidence": null,
+  "screenshots": [],
+  "review_cases": [
+    {"tool":"discover","args":{"query":"invoice"},"includes":"document_extract"},
+    {"tool":"describe","args":{"offer":"document_extract"},"fields":["reference","date","issuer","total","currency"]},
+    {"tool":"describe","args":{"offer":"supplier_availability"},"status":"Planned"},
+    {"tool":"checkout","args":{"offer":"document_extract"},"reject":true},
+    {"tool":"describe","args":{"offer":"document_extract","file":"example"},"reject":true},
+    {"tool":"describe","args":{"offer":"unknown"},"reject":true}
+  ]
+}

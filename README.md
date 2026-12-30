@@ -83,7 +83,7 @@ The [298-operation roadmap](catalog/README.md) covers customer services and the 
 
 ## For builders and providers
 
-[Inspect a service](docs/agent-start.md) · [Connector review kits](connectors/README.md) · [First customer playbook](docs/acquisition.md)
+[Python and JavaScript SDKs](sdk/README.md) · [Inspect a service](docs/agent-start.md) · [Connector review kits](connectors/README.md) · [First customer playbook](docs/acquisition.md)
 
 The [companion site source](https://github.com/ValoremFoundation/agentnet-site/tree/main/market) contains browser demonstrations. A sample receipt cannot prove a transfer or be redeemed. Use the dated release evidence above to assess availability.
 
