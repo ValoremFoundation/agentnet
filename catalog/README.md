@@ -8,12 +8,13 @@
 
 | Status | Count | What you can do |
 | --- | ---: | --- |
-| Live | 0 | No operation in this snapshot has verified public execution. |
-| Request only | 3 | Prepare a sourcing pilot request locally and submit it for review. |
-| Local tests | 2 | Document extraction and supplier search passed reported isolated tests. Public checkout is unverified. |
-| Planned | 293 | The operation is in scope. Public release has not been verified, even if internal components exist. |
-
-[Download the JSON index](operations.json) or search locally with `python3 catalog.py negotiation`. Try `python3 catalog.py "Request only"` to find pilots.
+| Live free | 0 | Public execution verified without a fee. |
+| Live paid | 0 | Externally payable with verified delivery and receipt. |
+| Request only | 3 | Submit a pilot request for review. |
+| Local tests | 2 | Reported isolated tests. No public execution implied. |
+| Planned | 293 | In scope, awaiting public release evidence. |
+| Suspended | 0 | Withdrawn from use. |
+| Retired | 0 | No longer offered. |
 
 ## 01　[Information & utilities](tier-1.md)
 

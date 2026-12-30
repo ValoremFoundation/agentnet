@@ -12,15 +12,8 @@ if not __debug__:
 rows = json.loads((root / "catalog/operations.json").read_text(encoding="utf-8"))["operations"]
 assert len({x["id"] for x in rows}) == len(rows) == 298
 assert Counter(x["tier"] for x in rows) == {1:70, 2:192, 3:36}
-assert Counter(x["status"] for x in rows) == {"Planned":293, "Local tests":2, "Request only":3}
-assert all(x["live"] is False and x["payable"] is False for x in rows)
-offers = json.loads((root / "pilots/offers.json").read_text(encoding="utf-8"))
-assert {x["id"] for x in offers["offers"]} == {x["id"] for x in rows if x["status"] == "Request only"}
-for tier in (1,2,3):
-    page = (root / f"catalog/tier-{tier}.md").read_text(encoding="utf-8")
-    for x in rows:
-        if x["tier"] == tier:
-            assert page.count(f"`{x['id']}` | {x['status']} | {x['role']}") == 1
+from refresh import refresh
+refresh(check=True)
 for page in root.rglob("*.md"):
     for url in re.findall(r'\]\(([^)]+)\)', page.read_text(encoding="utf-8")):
         if url.startswith("https://"):

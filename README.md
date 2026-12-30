@@ -10,7 +10,23 @@ A crane operator knows which equipment can reach a job site. A contractor knows 
 
 We’re building a marketplace where a business can sell a service, a verified answer or access to data it has the right to share. A buyer can start with a single question and decide how much work to delegate.
 
-> **Available today**　[Buyer and provider intake](https://agentnet.advalorem.io/) and a [local MCP demo](pilots/README.md). Three sourcing pilots accept requests for review. Automated purchasing and live x402 settlement are still in development.
+> **Available today**　[Buyer and provider intake](https://agentnet.advalorem.io/) and a [local MCP demo](pilots/README.md). Check the release snapshot below for commercial availability.
+
+<!-- stats:start -->
+
+## Network statistics
+
+| Operations | Product definitions | Request only | Local tests | Live free | Live paid |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| **298** | **23** | 3 | 2 | 0 | **0** |
+
+**0** operations with current end-to-end reports · **293** planned · **0** suspended or retired
+
+**Verified external activity through 2026-12-29** · 0 fulfilled purchases · **$0.00** platform revenue
+
+Latest evidence dated 2026-12-29 · [How we count](docs/statistics.md) · [Capability status](catalog/README.md) · [Commerce snapshot](catalog/commerce.json)
+
+<!-- stats:end -->
 
 ## Try a real workflow locally
 
@@ -55,7 +71,7 @@ The [298-operation roadmap](catalog/README.md) covers customer services and the 
 
 ## Where this is going
 
-**A single document.** Our first payment target is a $0.01 extraction from a buyer-provided document. The buyer should know what can be extracted before paying and receive a structured result and a receipt. Local tests have passed. External settlement remains unverified.
+**A single document.** Our first payment target is a $0.01 extraction from a buyer-provided document. The buyer should know what can be extracted before paying and receive a structured result and a receipt. See the current catalog entry before attempting a purchase.
 
 **A business with its own storefront.** Providers should be able to publish their capabilities, keep sensitive details private and receive qualified requests even without an API.
 
