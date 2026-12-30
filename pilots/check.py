@@ -29,7 +29,7 @@ out = subprocess.run([sys.executable, str(root / "server.py")], check=True, time
 rows = [json.loads(line) for line in out.stdout.splitlines()]
 assert [r["id"] for r in rows] == [m["id"] for m in msgs if "id" in m]
 assert rows[0]["result"]["protocolVersion"] == "2025-06-18"
-assert [t["name"] for t in rows[1]["result"]["tools"]] == ["list_pilots", "prepare_request", "agentnet.discover", "agentnet.describe", "agentnet.price", "agentnet.provider.register", "agentnet.preview"]
+assert [t["name"] for t in rows[1]["result"]["tools"]] == ["list_pilots", "prepare_request", "agentnet.checkout", "agentnet.discover", "agentnet.describe", "agentnet.price", "agentnet.provider.register", "agentnet.preview"]
 data = json.loads(rows[2]["result"]["content"][0]["text"])
 assert data["status"] == "request_only" and data["x402"] == {"enabled": False, "accepts": []}
 assert len(data["offers"]) == 3
@@ -39,7 +39,7 @@ for row, reply in zip(data["offers"], rows[3:6]):
     assert row["id"] in result["draft"] and "Laredo" in result["draft"]
     assert not result["paid"] and not result["submitted"]
 assert all(r["error"]["code"] == -32602 for r in rows[6:])
-print("MCP stdio: 7 tools, 3 priced drafts, 5 invalid operations rejected")
+print("MCP stdio: 8 tools, 3 priced drafts, 5 invalid operations rejected")
 
 import server
 call = server.call
@@ -91,3 +91,19 @@ for reply in answers[7:9]:
     assert item['preview']['accepts_documents_over_mcp'] is False
 assert all('error' in reply for reply in answers[9:])
 print('Document discovery in six languages, price review and disabled checkout passed')
+
+msgs.clear()
+send('initialize', protocolVersion='2025-06-18', capabilities={}, clientInfo={'name':'review','version':'1'})
+send('notifications/initialized')
+del msgs[-1]['id']
+for args in [{'offer':'document_extract'}, {}, {'offer':'supplier_search'}, {'offer':'document_extract','pay':True}]:
+    send('tools/call',name='agentnet.checkout',arguments=args)
+out=subprocess.run([sys.executable,str(root/'server.py')],input=''.join(json.dumps(m)+'\n' for m in msgs),
+                   text=True,capture_output=True,check=True,timeout=10)
+replies=[json.loads(line) for line in out.stdout.splitlines()]
+assert len(replies)==5
+review=body(replies[1])
+assert review['planned_price']['amount_atomic']=='10000' and review['due_now_atomic']=='0'
+assert not review['checkout_enabled'] and not review['submitted'] and not review['paid']
+assert review['payment_requirements'] is None and all('error' in r for r in replies[2:])
+print('Single checkout review call and three rejection cases passed')
