@@ -43,4 +43,6 @@ jobs:
           python test_stats.py
           node test_inspect.mjs
           python connectors/test_review.py
+          node sdk/test.mjs
+          python connectors/check_package.py
           python check_public.py ../public-site --release
