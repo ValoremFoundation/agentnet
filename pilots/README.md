@@ -47,3 +47,7 @@ Run the same local server as above. Only the following five new names are callab
 | agentnet.provider.register | `{}` | Checklist and intake link. Registration requires a person. |
 
 The proposed execute, compose, communicate, negotiate, delegate, purchase, status, result, receipt and provider.publish tools stay out of tools/list until their individual permissions, implementation and recovery paths pass independent acceptance. The local server cannot transact. This interface does not imply a hosted connector or directory listing.
+
+## Document checker
+
+Try `agentnet.discover` with `{"query":"invoice"}`, then `agentnet.describe` or `agentnet.price` with `{"offer":"document_extract"}`. The [review contract](../catalog/document-review.json) describes the free browser check and the proposed 0.01 USDC per document for structured extraction. This is a price preview only. There is no payment challenge or purchase tool here. Keep the document out of MCP arguments. The browser checker looks for labels and simple formats and cannot certify authenticity or financial accuracy.

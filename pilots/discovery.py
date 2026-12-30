@@ -5,6 +5,18 @@ import json
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = json.loads((ROOT/'catalog/operations.json').read_text(encoding='utf8'))['operations']
 INDEX = {item['id']: item for item in ROWS}
+DOCUMENT = json.loads((ROOT/'catalog/document-review.json').read_text(encoding='utf8'))
+if DOCUMENT['checkout_enabled'] is not False or DOCUMENT['operation'] not in INDEX:
+    raise ValueError("Review checkout integration before enabling")
+
+
+def searchable(row):
+    terms = [row[k] for k in ('id','family','status')]
+    if row['id'] == DOCUMENT['operation']:
+        terms.extend(DOCUMENT['aliases'])
+    return ' '.join(terms).casefold().replace('_',' ').replace('-',' ')
+
+
 OFFER = {'offer': {'type':'string','minLength':1,'maxLength':100}}
 SEARCH = {'query':{'type':'string','maxLength':100},
           'offset':{'type':'integer','minimum':0},
@@ -31,7 +43,7 @@ def lookup(name, args, offers, config):
             raise ValueError
         q = q.strip().casefold().replace('_',' ').replace('-',' ')
         hits = [r for r in ROWS if (r['id'] in offers if not q else
-                q=='*' or q in ' '.join(r[k] for k in ('id','family','status')).casefold().replace('_',' ').replace('-',' '))]
+                q=='*' or q in searchable(r))]
         return {'items':[{k:r[k] for k in ('id','family','status')} for r in hits[start:start+size]],
                 'total':len(hits),'next_offset':start+size if start+size<len(hits) else None}
     if not fields:
@@ -43,6 +55,11 @@ def lookup(name, args, offers, config):
     terms = offers.get(key)
     result = {'id':key,'status':INDEX[key]['status'],'checkout_available_here':False,
               'proposed_usd_cents':terms['usd_cents'] if terms else None}
+    if key == DOCUMENT['operation']:
+        result.update(planned_price=DOCUMENT['planned_price'], payment_requirements=None,
+                      preview={'mode':DOCUMENT['preview'], 'charge':0,
+                               'fields':DOCUMENT['fields'], 'max_utf8_bytes':DOCUMENT['max_utf8_bytes'],
+                               'accepts_documents_over_mcp':False})
     if name=='agentnet.describe':
         result.update(operation=INDEX[key], request_terms=terms,
                       next_tool='agentnet.preview' if terms else None)
