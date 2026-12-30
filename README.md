@@ -81,6 +81,10 @@ The [298-operation roadmap](catalog/README.md) covers customer services and the 
 
 [Machine-readable roadmap](catalog/operations.json)　·　[Public marketplace feed](https://agentnet.advalorem.io/catalog.json)　·　[Release criteria](docs/readiness.md)
 
+## Release and integration
+
+[Public release checklist](docs/public-release.md) · [Connector and acquisition plan](docs/distribution.md) · [Compare the site to local MCP](check_public.py)
+
 ## Where this is going
 
 **A single document.** Our first payment target is a $0.01 extraction from a buyer-provided document. The buyer should know what can be extracted before paying and receive a structured result and a receipt. See the current catalog entry before attempting a purchase.
