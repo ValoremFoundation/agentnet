@@ -56,4 +56,5 @@ with tempfile.TemporaryDirectory() as d:
         pass
     else:
         raise AssertionError("must reject different archive")
+assert 'for route, filename in names.items():' in pathlib.Path(pub.__file__).read_text().split('for attempt in range')[1]
 print("PASS static publication route isolation, preparation and unsafe-input rejection")
