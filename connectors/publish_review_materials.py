@@ -64,7 +64,7 @@ def nginx_text(original, names=NAMES, base=BASE):
         path = "/chatgpt/" + route
         assert path not in original, f"existing route: {path}"
         content = "video/mp4" if route.endswith(".mp4") else "text/html"
-        snippet += f"\n    location = {path} {{\n        alias {base / filename};\n        types {{ }}\n        default_type {content};\n        access_log off;\n        add_header Cache-Control no-store always;\n    }}\n"
+        snippet += f"\n    location = {path} {{\n        alias {base / filename};\n        types {{ }}\n        default_type {content};\n        access_log off;\n        expires -1;\n        sub_filter '__AGENTNET_POLICY_NO_INJECTION__' '__AGENTNET_POLICY_NO_INJECTION__';\n    }}\n"
     pos = matches[0].end()
     return original[:pos]+snippet+original[pos:]
 
