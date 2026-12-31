@@ -44,8 +44,12 @@ with tempfile.TemporaryDirectory() as d:
     with patch.object(pub,"ARCHIVE_HASH",hashlib.sha256(z.read_bytes()).hexdigest()):
         result=pub.prepare(pages,z,14)
         assert set(result)==set(pub.NAMES.values())
-        assert b"14 days" in result["privacy.html"]
+        assert b"14 rotated files" in result["privacy.html"]
+        assert b"seven-day retention limit" in result["privacy.html"]
         assert b"__VERIFIED_" not in result["privacy.html"]
+    policy_only=pub.prepare(pages)
+    assert set(policy_only)=={"privacy.html","support.html","terms.html"}
+    assert "/chatgpt/review.mp4" not in pub.nginx_text(cfg,{k:v for k,v in pub.NAMES.items() if v in policy_only})
     try:
         pub.prepare(pages,z,14)
     except AssertionError:
