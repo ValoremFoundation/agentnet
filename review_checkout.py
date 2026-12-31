@@ -18,6 +18,20 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def read_object(text):
+    """Reject ambiguous fields in both the JSON-RPC reply and embedded tool JSON."""
+    def unique(pairs):
+        obj = {}
+        for key, value in pairs:
+            require(key not in obj, "Duplicate field in MCP reply")
+            obj[key] = value
+        return obj
+
+    value = json.loads(text, object_pairs_hook=unique)
+    require(isinstance(value, dict), "Expected a JSON object in MCP reply")
+    return value
+
+
 def discover(rpc, query):
     """Select by the advertised checkout schema, never by search rank."""
     require(0 < len(query.strip()) <= 100, "Use a short public search term")
@@ -48,7 +62,7 @@ def call(rpc, name, arguments):
     require(not result.get("isError") and len(result["content"]) == 1, "Unexpected tool result")
     block = result["content"][0]
     require(block["type"] == "text", "Expected JSON text")
-    return json.loads(block["text"])
+    return read_object(block["text"])
 
 
 def compare(item, description, price, checkout):
@@ -94,7 +108,7 @@ def review(query=None):
             sequence += 1
             msg = {"jsonrpc": "2.0", "id": sequence, "method": method, "params": params}
             print(json.dumps(msg), file=server.stdin, flush=True)
-            reply = json.loads(server.stdout.readline())
+            reply = read_object(server.stdout.readline())
             require(reply.get("id") == sequence and reply.get("jsonrpc") == "2.0"
                     and "error" not in reply, "Unexpected MCP response")
             return reply["result"]
