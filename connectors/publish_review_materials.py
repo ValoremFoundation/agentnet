@@ -96,6 +96,7 @@ def main():
         return
     assert os.geteuid()==0
     assert APP.is_dir() and CFG.is_file() and not BASE.exists()
+    assert (APP / ".venv/bin/python").is_file() and (APP / "connectors/test_http.py").is_file()
     run("systemctl","is-active","agentnet-chatgpt-guide")
     original = CFG.read_text()
     updated = nginx_text(original)
@@ -127,6 +128,8 @@ def main():
                 if attempt==5:
                     raise
         run("systemctl","is-active","agentnet-chatgpt-guide")
+        run(str(APP / ".venv/bin/python"), "-c",
+            "import asyncio,sys;sys.path.insert(0," + repr(str(APP / "connectors")) + ");from test_http import run;asyncio.run(run(" + repr("https://agentnet.advalorem.io/chatgpt/mcp") + "))")
     except BaseException:
         if CFG.read_text()==updated:
             shutil.copy2(backup,CFG)
