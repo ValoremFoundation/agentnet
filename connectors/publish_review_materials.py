@@ -64,7 +64,7 @@ def nginx_text(original, names=NAMES, base=BASE):
         path = "/chatgpt/" + route
         assert path not in original, f"existing route: {path}"
         content = "video/mp4" if route.endswith(".mp4") else "text/html"
-        snippet += f"\n    location = {path} {{\n        alias {base / filename};\n        types {{ }}\n        default_type {content};\n        access_log off;\n    }}\n"
+        snippet += f"\n    location = {path} {{\n        alias {base / filename};\n        types {{ }}\n        default_type {content};\n        access_log off;\n        add_header Cache-Control no-store always;\n    }}\n"
     pos = matches[0].end()
     return original[:pos]+snippet+original[pos:]
 
@@ -91,7 +91,7 @@ def main():
     assert a.confirm_publisher_and_support, "owner must verify publisher and monitored support address"
     output = prepare(a.pages, a.archive)
     names = {k:v for k,v in NAMES.items() if v in output}
-    base = BASE.with_name("policies-20261231") if a.policies_only else BASE
+    base = pathlib.Path("/var/www/agentnet-chatgpt-policies-20261231") if a.policies_only else BASE
     print("Prepared files:", {k:sha(v) for k,v in output.items()},flush=True)
     if a.check_only:
         print("CHECK ONLY: selected page and recording files validated; no deployment.")
@@ -115,6 +115,8 @@ def main():
         f.write_bytes(data)
         f.chmod(0o644)
     try:
+        for name in output:
+            run("runuser","-u","www-data","--","test","-r",str(base/name))
         assert CFG.read_text()==original
         CFG.write_text(updated)
         run("nginx","-t")
@@ -124,7 +126,11 @@ def main():
             try:
                 for route, filename in names.items():
                     for local in (True, False):
-                        assert fetch("/chatgpt/"+route,local)==output[filename], route
+                        actual = fetch("/chatgpt/"+route,local)
+                        if actual != output[filename]:
+                            title = re.search(rb"<title[^>]*>(.*?)</title>", actual, re.I|re.S)
+                            print(f"Readback mismatch route={route} local={local} expected_bytes={len(output[filename])} actual_bytes={len(actual)} sha256={sha(actual)} title={title.group(1)[:120] if title else None}",flush=True)
+                            raise AssertionError(route)
                 assert fetch("/.well-known/openai-apps-challenge")==challenge
                 break
             except (AssertionError, subprocess.CalledProcessError):
