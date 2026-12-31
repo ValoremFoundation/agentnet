@@ -1,0 +1,37 @@
+# AgentNet ChatGPT connector — Qwen + Muse release handoff (2026-12-31)
+
+Status: **LOCAL_SDK_PASS; NOT_DEPLOYED; NOT_CERTIFIED_PRODUCTION; NOT_SUBMITTED.**
+
+This is a read-only HTTP transport around the existing public catalog projection, not the commercial runtime. It uses exact Git blobs from ValoremFoundation/agentnet main e9e97a440bafbaa6df8b3300706d96ab21026cc3. No credentials, database, payments, uploads, outreach or external providers are required or used by the application. Refresh the pinned catalog through the normal reviewed publication pipeline; do not create a parallel authoritative registry. Confirm compatible current revision before deploying.
+
+## Qwen: bounded deployment, no disruption
+1. At a safe checkpoint, review files and hashes. Run `python connectors/test_review.py` and `python connectors/test_http.py` against the pinned dependencies in an isolated environment. Check official SDK dependency availability/security before installation. Do not modify unrelated services or existing /mcp, x402, settlement, provider or first-cent routes.
+2. Deploy the standalone process under a nonprivileged dedicated service account, using your approved dependency installation and system supervisor. Start: `AGENTNET_GUIDE_PORT=<approved unused loopback port> python connectors/serve.py`. Bind loopback only. Restrict filesystem access to application files, block unexpected egress; configure resource limits, restart, healthcheck, bounded retention and rollback. Read-only catalog files.
+3. Configure trusted TLS reverse proxy for the **proposed** exact external path https://agentnet.advalorem.io/chatgpt/mcp -> local /mcp; preserve public Host and MCP headers; avoid redirects; no API keys. Use approved rate limits and body size cap (16 KiB), preserve stateless streamable HTTP. Do not enable permissive CORS; review actual client Origin and approved hosts. This endpoint serves two read-only tools only.
+4. Review operator identity and actual infrastructure logging, privacy, support and service terms. Complete the three provided copy drafts and publish real human-readable HTTPS pages at /chatgpt/privacy, /chatgpt/support, /chatgpt/terms (or return actual URLs). Drafts must not be published verbatim. Prevent raw search content in request logs, impose bounded metadata retention, provide owner-confirmed support contact. Review whether public gateway security logging or abuse monitoring can retain rejected headers. Do not promise zero retention without verifying proxy/host.
+5. Return sanitized deployment evidence: exact public endpoint, release commit/hash and catalog hash, endpoint transport and auth, actual policy URLs, rate/body limits, rollback readiness; allow approved domain-ownership validation request from the submission portal only after Val receives actual token. Never invent token or expose unrelated files.
+6. Leave existing document_extract first-cent work untouched. No live payment, no new spending, no service interruption. Submission is a free catalog discovery/description connector, not commercial MCP or paid extraction.
+
+## Muse: independent certification on matching deployment
+Use an independent remote MCP SDK client, on the exact URL above, with initialize + notifications/initialized + tools/list + calls. Require only agentnet.discover and agentnet.describe, read-only annotations, no writes or payment tools. Compare results to current approved catalog and full hashes, run positive and negative cases in the plugin manifest and verify the unsupported operations cannot execute. Test missing, oversize, extra and invalid args, hostile host/origin (only within approved test scope), and inspect privacy/support/terms HTTP availability and behavior. Assert no confidential documents or customer info accepted; confirm actual log controls independently with evidence. Record exact deployed revision and test report. No production payment; keep separate from independent commercial QA. Supply screenshots or recording of actual connected UI sessions, or note that recording remains pending.
+
+## ChatGPT/Val: final portal submission
+Only after Qwen and Muse evidence matches, update draft plugin manifest URLs and operator as necessary, connect the live MCP using no authentication, complete DNS/domain ownership validation via portal token if required, verify actual tools scan, record walkthrough and complete required review fields. The v1.0.1 package is already imported in the AdValorem submission portal as a draft. Re-upload only if actual metadata needs correction; submit for review only after these conditions are met. Never represent local or simulated evidence as production. Existing prior skills-only ZIP cannot substitute for a real remote MCP.
+
+Official references:
+- https://developers.openai.com/plugins/build/mcp-server
+- https://developers.openai.com/plugins/build/plugins
+- https://developers.openai.com/plugins/deploy/submission
+
+## Local results
+Projection: 298 exact statuses, bounded discovery, five refusals. SDK loopback: initialize, tool listing, five positive calls, five safe refusals; hostile Host, Origin and oversized request rejected. No remote tests performed against this new runtime. Results included in TEST_RESULTS.txt. This package does not install or activate anything.
+
+## GitHub release and domain ownership checks
+
+The source in this directory uses the repository's current public catalog (no private runtime imports). Install the pinned dependencies from `connectors/requirements.txt` into an isolated virtual environment; run both tests from the repository root. The two ZIPs under distribution are **immutable portable snapshots**, not a second authoritative catalog. The handoff ZIP was prepared against main e9e97a440bafbaa6df8b3300706d96ab21026cc3; its original draft-package reference is superseded by the already uploaded v1.0.1 ZIP. Before deployment, rerun tests against the approved release and record complete SHA256 hashes.
+
+**Domain verification** is distinct from TLS and MCP conformance. The actual portal challenge is still unknown. Use the exact challenge base hostname and token provided by the portal. For the configured MCP hostname, the expected path is `https://agentnet.advalorem.io/.well-known/openai-apps-challenge`. Qwen must verify this against the portal before configuring the exact path to return HTTP 200 with only the exact token in the body (plain text, no HTML, JSON, SPA fallback or redirect). Never overwrite a challenge serving another integration. Do not commit the token to the public repository. Use the established authorized configuration/deployment process. Record successful readback without including the token in public reports.
+
+**Observed production boundary:** on 2026-12-31 the proposed MCP path returned HTML for GET and HTTP 405 for an unauthenticated protocol initialize POST. The proposed verification path returned HTML, not a verified token. Public pages responding 200 is not privacy or support certification. These checks are read-only, and a later release requires fresh readback. No hosted evidence is represented as verified here.
+
+**Submission gate:** confirm actual support/privacy/terms content and verified domain; connect the independently certified HTTPS MCP, confirm the tools scan and all five positive/three negative review cases, supply an accessible video recording of the actual connector, then submit. No commerce enabled.
