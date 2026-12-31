@@ -122,7 +122,7 @@ def main():
         for attempt in range(1,6):
             time.sleep(3)
             try:
-                for route, filename in NAMES.items():
+                for route, filename in names.items():
                     for local in (True, False):
                         assert fetch("/chatgpt/"+route,local)==output[filename], route
                 assert fetch("/.well-known/openai-apps-challenge")==challenge
