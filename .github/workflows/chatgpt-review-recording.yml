@@ -1,0 +1,39 @@
+name: Record AgentNet read-only MCP review
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - connectors/review_walkthrough.py
+      - connectors/publish_review_materials.py
+      - connectors/test_publish_review_materials.py
+      - connectors/review-pages/**
+      - .github/workflows/chatgpt-review-recording.yml
+permissions:
+  contents: read
+jobs:
+  record:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'public/chatgpt-review-materials'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Validate offline publication safeguards
+        run: python3 connectors/test_publish_review_materials.py
+      - name: Capture actual public endpoint
+        run: |
+          python3 -m py_compile connectors/review_walkthrough.py
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+          python3 connectors/review_walkthrough.py --output review-output/agentnet-review.mp4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: agentnet-mcp-review-recording
+          path: review-output/
+          if-no-files-found: error
+          retention-days: 7
