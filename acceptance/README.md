@@ -32,3 +32,17 @@ The [cases](cases.py) specify exact expected JSON values. These are test convent
 - A deliberate refusal maps to an object such as `{"reject":"size"}`. Unexpected errors must fail the case.
 
 Muse can run the adapter against each implementation as it lands. Qwen can repeat the same cases through the isolated pre-payment path. Preserve discrepancies for review. Follow the [release criteria](../docs/readiness.md) separately for deployment, authorization, settlement and recovery.
+
+## Try the 26 data conversion examples offline
+
+Use only the bundled synthetic inputs in a disposable Linux environment with Python 3.12, IANA time zones and Poppler utilities installed. From the repository root, in a fresh virtual environment, run
+
+```sh
+python -m pip install -r acceptance/examples/requirements-utilities.txt
+python -B acceptance/examples/verify.py
+python -B acceptance/examples/test_more.py
+```
+
+The first test compares 14 operations against 28 exported projections and runs 18 extra checks. The second covers 12 additional operations with local examples. Neither test sends a request to a provider. For example, unit conversion returns 63.5 for 2.5 inches to millimeters and rejects inches to kilograms.
+
+These are intentionally limited reference outputs for review. JSON repair handles trailing commas, schema generation only returns required keys, and redaction masks only labeled customer IDs. Phone and address formatting cannot prove reachability. Never publish results as sanitized, render converted markup directly, or connect these examples to a public handler. PDF processing invokes local Poppler tools and requires isolated execution and resource controls before handling untrusted documents. No publication, billing or execution authority is granted.

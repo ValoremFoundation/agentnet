@@ -1,0 +1,4 @@
+defusedxml==0.7.1
+markdown-it-py==4.4.0
+mdurl==0.1.2
+phonenumbers==9.0.46
