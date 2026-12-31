@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - connectors/review_walkthrough.py
+      - connectors/publish_review_materials.py
+      - connectors/test_publish_review_materials.py
+      - connectors/review-pages/**
       - .github/workflows/chatgpt-review-recording.yml
 permissions:
   contents: read
@@ -16,6 +19,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - name: Validate offline publication safeguards
+        run: python3 connectors/test_publish_review_materials.py
       - name: Capture actual public endpoint
         run: |
           python3 -m py_compile connectors/review_walkthrough.py
