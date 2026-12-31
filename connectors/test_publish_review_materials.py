@@ -22,6 +22,8 @@ server {
 """
 patched = pub.nginx_text(cfg)
 assert patched.count("location = /chatgpt/")==5
+assert patched.count("sub_filter '__AGENTNET_POLICY_NO_INJECTION__' '__AGENTNET_POLICY_NO_INJECTION__';")==4
+assert "add_header Cache-Control" not in patched
 assert patched.count("location = /.well-known/openai-apps-challenge")==1
 assert all(f"location = /chatgpt/{r}" in patched for r in pub.NAMES)
 for bad in (patched,cfg.replace("443 ssl http2","444 ssl http2"),cfg.replace("/chatgpt/mcp","/mcp")):
