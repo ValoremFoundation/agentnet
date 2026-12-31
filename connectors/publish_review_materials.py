@@ -12,7 +12,6 @@ import pathlib
 import re
 import shutil
 import subprocess
-import tempfile
 import time
 import zipfile
 
@@ -66,7 +65,7 @@ def nginx_text(original):
         path = "/chatgpt/" + route
         assert path not in original, f"existing route: {path}"
         content = "video/mp4" if route.endswith(".mp4") else "text/html"
-        snippet += f"\n    location = {path} {{\n        alias {BASE / filename};\n        default_type {content};\n        access_log off;\n    }}\n"
+        snippet += f"\n    location = {path} {{\n        alias {BASE / filename};\n        types {{ }}\n        default_type {content};\n        access_log off;\n    }}\n"
     pos = matches[0].end()
     return original[:pos]+snippet+original[pos:]
 
@@ -95,6 +94,7 @@ def main():
         print("CHECK ONLY: archive and page templates validated; no deployment.")
         return
     assert os.geteuid()==0
+    assert not os.environ.get("PYTHONOPTIMIZE"), "do not disable assertions"
     assert APP.is_dir() and CFG.is_file() and not BASE.exists()
     assert (APP / ".venv/bin/python").is_file() and (APP / "connectors/test_http.py").is_file()
     run("systemctl","is-active","agentnet-chatgpt-guide")
