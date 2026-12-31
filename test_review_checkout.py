@@ -1,8 +1,12 @@
 """Local examples only. Exercise discovery without signing or submitting anything."""
+from contextlib import nullcontext
+from io import StringIO
 import json
+from types import SimpleNamespace
+from unittest.mock import patch
 import unittest
 
-from review_checkout import PRICE, compare, discover, review
+from review_checkout import PRICE, VERSION, compare, discover, review
 
 
 class ReviewTest(unittest.TestCase):
@@ -11,6 +15,29 @@ class ReviewTest(unittest.TestCase):
         for term in ("invoice", "factura", "fatura", "facture", "Rechnung", "发票", "document"):
             with self.subTest(term=term):
                 self.assertEqual(review(term), direct)
+
+    def test_ambiguous_replies(self):
+        # Each final value matches the demo. A last-value-wins decoder would pass.
+        checkout = json.dumps(review())
+        init = json.dumps({"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": VERSION}})
+        for case, old, new in [
+            ("envelope", '"id": 2', '"id": 7, "id": 2'),
+            ("payment", '"paid": false', '"paid": true, "paid": false'),
+            ("escaped", '"paid": false', r'"pa\u0069d": true, "paid": false'),
+            ("price", '"amount_atomic": "10000"', '"amount_atomic": "50000", "amount_atomic": "10000"'),
+            ("preview", '"due_now_atomic": "0"', '"due_now_atomic": "1", "due_now_atomic": "0"'),
+        ]:
+            with self.subTest(case=case):
+                text = checkout if case == "envelope" else checkout.replace(old, new)
+                reply = json.dumps({"jsonrpc": "2.0", "id": 2, "result": {
+                    "content": [{"type": "text", "text": text}]}})
+                if case == "envelope":
+                    reply = reply.replace(old, new)
+                self.assertIn(new, reply if case == "envelope" else text)
+                server = SimpleNamespace(stdin=StringIO(), stdout=StringIO(init + "\n" + reply + "\n"))
+                with patch("review_checkout.local_server", return_value=nullcontext(server)):
+                    with self.assertRaisesRegex(ValueError, "Duplicate field"):
+                        review()
 
     def test_no_fallback(self):
         for term in ("example_with_no_match_771", "", " " * 5, "x" * 101):

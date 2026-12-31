@@ -40,6 +40,18 @@ If you already know the offer ID, omit `--discover` for the single-call path bel
 
 Read the JSON inside result.content[0].text. A proposed price of 10000 units at six decimal places means 0.01 USDC per document. The demo returns zero due now, no payment requirements and no authorization to charge. Its browser path is relative to the companion website. Do not send a document or wallet data to this tool.
 
+## Check how your client handles conflicting terms
+
+A reply can contain two values for the same field, such as `"paid": true` followed by `"paid": false`. A parser that keeps the last value hides the conflict. The example stops on repeated keys in both the JSON-RPC reply and the JSON inside the tool's text block. This includes nested prices and keys written with Unicode escapes.
+
+Run the offline regression from the repository root.
+
+```sh
+python3 -m unittest -v test_review_checkout.ReviewTest.test_ambiguous_replies
+```
+
+On Windows use `py -3.12` in place of `python3`. An `OK` result means the client rejected all five ambiguous replies. If the CLI reports `Duplicate field in MCP reply`, discard the response and check the producer before retrying. Never treat the last value as proof of payment or permission to pay.
+
 ## Find a different operation
 
 | Goal | Tool | Arguments |
