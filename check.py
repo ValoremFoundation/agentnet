@@ -23,6 +23,6 @@ for page in root.rglob("*.md"):
         assert dest.is_file(), url
         if anchor:
             assert anchor in [h.lower().replace(" ", "-") for h in re.findall(r"^## (.+)$",dest.read_text(encoding="utf-8"),re.M)], url
-for script in ("pilots/check.py", "demo.py"):
+for script in ("pilots/check.py", "demo.py", "acceptance/test_check.py"):
     subprocess.run([sys.executable, str(root/script)], check=True, timeout=15)
 print("PASS | 298 unique operations | catalog and local links verified")
