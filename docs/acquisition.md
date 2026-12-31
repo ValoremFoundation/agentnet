@@ -28,6 +28,34 @@ Start with invoice workflow builders, then purchasing teams reconciling quotes. 
 
 **Voluntary feedback prompt** · Which field still needs manual correction? Would one structured response replace a step in your current workflow? Please omit company names and document contents.
 
+## Can two invoices share a purchase order?
+
+Yes. [Hendrix College’s purchasing guide](https://www.hendrix.edu/uploadedFiles/Campus_Resources/Business_Office/Printable_Forms/Purchasing%20Policies%20%20Procedures.pdf#page=6) allows several invoices against one purchase order (PO). [Tulane’s purchasing FAQ](https://epro.tulane.edu/purchasing-faq) explains why a supplier’s invoice number matters for duplicate checks. These examples document a workflow. Neither establishes demand for AgentNet.
+
+Try this before importing `document_extract` results into a spreadsheet. Paste both synthetic records into the [free batch checker](https://agentnet.advalorem.io/explore/en/index.html#batch) and select **Check batch**. To try it offline, open `explore/en/index.html` from the [site source](https://github.com/ValoremFoundation/agentnet-site/tree/84d849c92f2fef17e406ff4e70fc6709052a08d3) and expand **Compare document fields**.
+
+```text
+Issuer: Example Parts
+Invoice number: INV-101
+PO number: PO-700
+Date: 2026-12-01
+Total: 120.00 USD
+---
+Issuer: Example Parts
+Invoice number: INV-102
+PO number: PO-700
+Date: 2026-12-08
+Total: 80.00 USD
+```
+
+| Try on copies of the sample | Expected local result |
+|---|---|
+| Keep both numbers | Both rows show 4/5. Review **Reference** because both labels map to one field. |
+| Remove both `PO number` lines | Both show 5/5. The invoice numbers differ, so neither row is marked as a duplicate. |
+| Start over and remove both `Invoice number` lines | Both show 5/5, but the second shows **Possible duplicate** because the issuer and PO match. |
+
+Keep the original documents intact. Store the PO in its own column and verify the supplier and invoice number before merging rows. A 5/5 score alone cannot establish invoice identity. If your import needs both identifiers extracted automatically, the current single-reference preview leaves that step manual.
+
 ## Provider recruitment
 
 Begin with one verified provider per unmet requirement. Ask what can be confirmed, by whom, for which territory, at what price and until when. Verify the provider can redistribute the answer, inspect a sanitized sample and agree on failed-delivery and cancellation terms. Never infer availability from a directory.
