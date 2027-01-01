@@ -1,0 +1,437 @@
+{
+  "review": {
+    "source_archive_sha256": "1fac567fdaaddc81d2404ef6da19606a7b96af453f06ab81595dbd497c0fe737",
+    "scope": "Selected operator contracts and synthetic fixtures from the owner-supplied V12.0 archive. Implementation hashes and runtime status labels are producer reports. No deployed version established.",
+    "production_verified": false,
+    "commercially_available": false,
+    "checkout_enabled": false,
+    "limitations": [
+      "Operator sessions only. Never expose operator credentials in a buyer client.",
+      "Settlement uses an offline stub. A receipt fixture is not evidence of funds.",
+      "Obtain a buyer contract, exact asset and recipient, fees, expiry and deployed revision before enabling checkout.",
+      "Lifecycle examples use placeholders. Confirm completed execution versus delivered order status with runtime readback."
+    ],
+    "reported_tests": 111,
+    "independently_rerun_suites": 0
+  },
+  "fixture_provider_offer": {
+    "fixture": "provider_offer",
+    "contract_version": "12.0.0",
+    "synthetic": true,
+    "offer": {
+      "operation": "document_extract",
+      "source": "product_catalog",
+      "priceAtomic": "10000",
+      "currency": "USDC",
+      "decimals": 6,
+      "network": "eip155:8453",
+      "description": "Structured extraction from customer-authorized documents."
+    },
+    "unpurchasable_example": {
+      "operation": "delivery_confirm",
+      "source": "capability_registry",
+      "priceAtomic": null,
+      "currency": null,
+      "decimals": null,
+      "network": null
+    }
+  },
+  "fixture_receipt_and_reconcile": {
+    "fixture": "receipt_and_reconcile",
+    "contract_version": "12.0.0",
+    "synthetic": true,
+    "receipt": {
+      "receiptId": "rcpt_000000000000000000000000",
+      "tenant": "tenant_synthetic",
+      "operation": "document_extract",
+      "provider": "document_extract_local_v104",
+      "method": "local_deterministic",
+      "retailPriceMicros": 10000,
+      "estimatedCostMicros": 0,
+      "actualCostMicros": 0,
+      "contributionMicros": 10000,
+      "marginViolation": false,
+      "refundEligible": false,
+      "idempotencyKey": "<order key sha256>",
+      "settlementId": "settle-fx-1",
+      "createdAt": 1893456000000
+    },
+    "reconcile": {
+      "request": {
+        "orderId": "<orderId>",
+        "settlementId": "settle-fx-1"
+      },
+      "response": {
+        "ok": true,
+        "status": "RECONCILED"
+      },
+      "ledger_rule": "settlement.amountMicros === receipt.retailPriceMicros (integer equality)",
+      "duplicate": "ALREADY_RECONCILED(409)"
+    },
+    "retrieval": "GET /v1/commercial/receipts/rcpt_000000000000000000000000"
+  },
+  "fixture_provider_adapter": {
+    "fixture": "provider_adapter",
+    "contract_version": "12.0.0",
+    "synthetic": true,
+    "execution_methods": [
+      "local_deterministic",
+      "amd_inference",
+      "dgx_inference",
+      "cerebras",
+      "perplexity_agentic",
+      "commercial_api",
+      "mcp_third_party",
+      "x402_external",
+      "human_fulfillment"
+    ],
+    "adapter_interface": {
+      "id": "string",
+      "method": "one of execution_methods",
+      "capabilities": "string[] (operation ids)",
+      "availability": "() => boolean",
+      "estimateCostMicros": "(input) => int | null  // null = unknown => fail closed",
+      "resalePermission": "'granted' | 'denied' | 'unknown'  // non-granted => fail closed",
+      "privacyRestrictions": "string[] e.g. ['no_pii','no_customer_documents']",
+      "qualityValidate": "(result) => {ok, reasons}",
+      "fallbackEligible": "boolean",
+      "execute": "(input, {deadlineMs}) => Promise<{ok, output?, error?, actualCostMicros?, settlementId?}>"
+    },
+    "rules": [
+      "x402_external executions MUST carry a verifiable settlementId bound in the store.",
+      "Unknown upstream cost or resale permission prevents automatic commercial execution.",
+      "Synthetic mocks only until external execution is explicitly authorized."
+    ]
+  },
+  "fixture_order_lifecycle": {
+    "fixture": "order_lifecycle",
+    "contract_version": "12.0.0",
+    "synthetic": true,
+    "chain": [
+      {
+        "step": "create_order",
+        "request": {
+          "operation": "document_extract",
+          "input": {
+            "text": "<synthetic document>"
+          },
+          "idempotencyKey": "idem-fx-1"
+        },
+        "response_fields": [
+          "replay",
+          "order.orderId",
+          "order.status=created",
+          "order.priceAtomic=10000",
+          "order.input.content_hash"
+        ]
+      },
+      {
+        "step": "authorize",
+        "request": {
+          "orderId": "<orderId>",
+          "authId": "auth-fx-1",
+          "terms": {
+            "atomic": "10000",
+            "currency": "USDC",
+            "network": "eip155:8453",
+            "document": "AN-0001"
+          }
+        },
+        "response_fields": [
+          "replay",
+          "authorization.authId",
+          "authorization.status=AUTHORIZED"
+        ]
+      },
+      {
+        "step": "settle",
+        "request": {
+          "orderId": "<orderId>",
+          "authId": "auth-fx-1",
+          "settlementId": "settle-fx-1"
+        },
+        "response_fields": [
+          "replay",
+          "settlement.settlementId",
+          "settlement.amountMicros=10000",
+          "settlement.status=settled"
+        ]
+      },
+      {
+        "step": "execute",
+        "request": {
+          "orderId": "<orderId>",
+          "deadlineMs": 5000,
+          "input": {
+            "text": "<same synthetic document>"
+          }
+        },
+        "response_fields": [
+          "replay",
+          "status=completed",
+          "receipt.receiptId",
+          "delivery.output.extraction"
+        ]
+      }
+    ],
+    "state_sequence": [
+      "created",
+      "authorized",
+      "settled",
+      "delivered"
+    ]
+  },
+  "RUNTIME_CONTRACT": {
+    "contract": "AGENTNET_RUNTIME_CONTRACT",
+    "version": "12.0.0",
+    "generated": "2027-01-01",
+    "scope": "Commercial execution runtime surface as implemented and tested in V12.0",
+    "transport": "HTTP JSON over netserver; Bearer operator session (ses-*) required on all /v1/commercial/* routes",
+    "auth": {
+      "rail": "identity.mjs getSession + effectiveScopes (canonical) or injected authenticateOperator (test)",
+      "scopes": {
+        "read": "commercial:read",
+        "mutate": "commercial:execute"
+      },
+      "enforcement": "HTTP layer + service layer (defense in depth, V12.0)",
+      "tenant": "always session-derived; cross-tenant => 404 (no existence leak)"
+    },
+    "routes": [
+      "POST /v1/commercial/discover",
+      "POST /v1/commercial/preview",
+      "POST /v1/commercial/quote",
+      "POST /v1/commercial/orders",
+      "POST /v1/commercial/orders/:orderId/authorize",
+      "POST /v1/commercial/orders/:orderId/settle",
+      "POST /v1/commercial/orders/:orderId/execute",
+      "POST /v1/commercial/orders/:orderId/recover",
+      "GET  /v1/commercial/orders/:orderId",
+      "GET  /v1/commercial/receipts/:receiptId",
+      "POST /v1/commercial/reconcile",
+      "GET  /v1/commercial/audit?orderId="
+    ],
+    "commercial_terms": {
+      "operation": "document_extract | supplier_search",
+      "price": "10000 atomic units",
+      "asset": "native USDC, 6 decimals",
+      "network": "eip155:8453 (Base mainnet, catalog-pinned; NETWORK_MISMATCH 422 otherwise)",
+      "settlement": "offline synthetic stub binding (authKey=sha256(tenant|orderId|authId)); NO live payment in this runtime"
+    },
+    "persistence": "durable JSONL (restart-safe, last-write-wins); raw customer documents never persisted (content_hash only)",
+    "idempotency": "order creation per (tenant, operation, idempotencyKey); authorize/settle/execute replay-safe; reconcile once-per-order",
+    "fail_closed": [
+      "unknown upstream cost",
+      "denied/unknown resale permission",
+      "provider unavailable",
+      "missing deadline",
+      "expired terms",
+      "hash mismatch"
+    ],
+    "legacy_rails_unchanged": [
+      "/v1/document-extract (x402)",
+      "/v1/supplier-search (x402)",
+      "/mcp",
+      "mission routes"
+    ]
+  },
+  "IMPLEMENTATION_HASHES": {
+    "generated": "2027-01-01T22:51:27.506Z",
+    "files": {
+      "b4_platform/lib/commercial_engine_v118.mjs": "b31c1f2e868a437f8850d8eced897cbcf3a1d55ca478787df91430fb57c1585a",
+      "b4_platform/lib/commercial_routes_v119.mjs": "dc21de8e08757f8efd0eb4f65f4479624cfcc7b018a7c6e70d1d5f55510d0557",
+      "b4_platform/lib/netserver.mjs": "ba031ee9508e359111b23c56133ff9b34250784c767b3b5129eabfc29ab9fe32",
+      "b4_platform/test/v119_commercial_routes.test.mjs": "6028236faa27bde808786f46258d3575ff39978252bad6bd469b5bdace7b1461",
+      "b4_platform/test/v120_contract_fixtures.test.mjs": "b17300f019622b9151faeab83dae482d247d11f4e557440c405726f63a8271f1",
+      "b4_platform/test/v120_capability_harness.test.mjs": "45f986ed7a9dd37e2fc923aff32f6b176984639d60d84d577fd15741df25f812",
+      "scratch/integration_v120/reconcile_140_v120.mjs": "982d687abf9595ffd5d05bb63cb546adb48787bcfb2c662034b0c9cdcd4bccc1"
+    }
+  },
+  "PROVIDER_CONTRACTS": {
+    "contract_set": "AGENTNET_PROVIDER_CONTRACTS",
+    "version": "12.0.0",
+    "generated": "2027-01-01",
+    "runtime_status_legend": {
+      "IMPLEMENTED_TESTED": "backed by passing offline tests in b4_platform/test/v119_commercial_routes.test.mjs (48/48) or v118 suites",
+      "CONTRACT_ONLY": "schema published for integration; runtime implementation pending (no readiness claim)"
+    },
+    "contracts": {
+      "provider_offer": {
+        "version": "12.0.0",
+        "runtime_status": "IMPLEMENTED_TESTED",
+        "shape": {
+          "operation": "string (canonical operation id)",
+          "source": "'product_catalog' | 'capability_registry'",
+          "priceAtomic": "string | null — integer atomic units (null = not purchasable)",
+          "currency": "'USDC' | null",
+          "decimals": "6 | null (native USDC on Base mainnet)",
+          "network": "'eip155:8453' | null (Base mainnet; catalog-pinned)",
+          "description": "string"
+        },
+        "rules": [
+          "Catalog is authoritative for purchasable offers; price is never renegotiated at the route layer.",
+          "Registry-sourced operations (140-op registry) resolve with priceAtomic=null => not purchasable (PRICE_UNKNOWN 422 on quote/order).",
+          "document_extract and supplier_search: priceAtomic '10000', USDC, 6 decimals, eip155:8453."
+        ]
+      },
+      "pricing": {
+        "version": "12.0.0",
+        "runtime_status": "IMPLEMENTED_TESTED",
+        "quote_shape": {
+          "operation": "string",
+          "quoteId": "'q_' + sha256(tenant|operation|issuedAt)[0:20]",
+          "issuedAt": "epoch ms",
+          "expiresAt": "issuedAt + 600000 (10 min TTL)",
+          "terms": {
+            "atomic": "string",
+            "currency": "string",
+            "network": "string|null",
+            "expiresAt": "epoch ms"
+          }
+        },
+        "error_codes": [
+          "PRICE_UNKNOWN(422)",
+          "PRICE_MISMATCH(422)",
+          "TERMS_EXPIRED(410)",
+          "NETWORK_MISMATCH(422)",
+          "INVALID_AMOUNT(400)"
+        ],
+        "rules": [
+          "Exact catalog price required in authorization terms (terms.atomic === catalog priceAtomic).",
+          "terms.network, when supplied, must equal the catalog-pinned network.",
+          "Integer atomic arithmetic only; no floating point money."
+        ]
+      },
+      "fulfillment_submission": {
+        "version": "12.0.0",
+        "runtime_status": "IMPLEMENTED_TESTED",
+        "chain": [
+          "POST /v1/commercial/orders (idempotencyKey mandatory)",
+          "POST /v1/commercial/orders/:id/authorize (authId + exact terms)",
+          "POST /v1/commercial/orders/:id/settle (synthetic/offline settlement binding)",
+          "POST /v1/commercial/orders/:id/execute (deadlineMs + re-supplied input)"
+        ],
+        "auth": "Bearer operator session; scopes commercial:execute (mutations) / commercial:read (reads); tenant ALWAYS session-derived.",
+        "error_codes": [
+          "UNAUTHENTICATED(401)",
+          "SCOPE_DENIED(403)",
+          "IDEMPOTENCY_KEY_REQUIRED(400)",
+          "AUTH_ID_REQUIRED(400)",
+          "AUTH_MISMATCH(403)",
+          "AUTH_CONFLICT(409)",
+          "MISSING_SETTLEMENT_ID(400)",
+          "ALREADY_SETTLED(409)",
+          "NOT_SETTLED(409)",
+          "DEADLINE_MISSING(400)",
+          "INPUT_REQUIRED(400)",
+          "INPUT_HASH_MISMATCH(422)",
+          "PROVIDER_UNAVAILABLE(503)",
+          "NOT_ELIGIBLE(409 engine)"
+        ],
+        "rules": [
+          "Order creation is idempotent per (tenant, operation, idempotencyKey).",
+          "Raw customer documents are never persisted; orders store content_hash + chars only; execute() verifies sha256 of re-supplied text.",
+          "Execution fails closed on unknown upstream cost, denied/unknown resale permission, or unavailable provider."
+        ]
+      },
+      "delivery_tracking": {
+        "version": "12.0.0",
+        "runtime_status": "IMPLEMENTED_TESTED",
+        "order_states": [
+          "created",
+          "authorized",
+          "settled",
+          "delivered",
+          "execution_provider_failed",
+          "execution_quality_failed",
+          "execution_blocked"
+        ],
+        "delivery_shape": {
+          "orderId": "string",
+          "tenant": "string",
+          "receiptId": "string",
+          "output": "provider output object (e.g. {extraction, ...})",
+          "at": "epoch ms"
+        },
+        "recovery": {
+          "GET /v1/commercial/orders/:id": "full state read (order, authorization, settlement, delivery, receipt)",
+          "POST /v1/commercial/orders/:id/recover": "actions: delivery_replayed | ready_to_reexecute | NO_DELIVERY_TO_RECOVER; in-flight ambiguity => ok:false EXECUTION_IN_FLIGHT_AMBIGUOUS"
+        },
+        "rules": [
+          "Deliveries persist durably (JSONL, restart-safe, last-write-wins replay).",
+          "After provider failure, recover() resets the engine exec record AND restores order to 'settled' so re-execute succeeds (V12.0 fix).",
+          "Delivered orders reject re-execution (NOT_SETTLED); receipt retrieval is the replay path."
+        ]
+      },
+      "disputes": {
+        "version": "12.0.0",
+        "runtime_status": "CONTRACT_ONLY",
+        "receipt_signals": {
+          "marginViolation": "bool (actual cost breached minimum contribution)",
+          "refundEligible": "bool (margin violation or quality warning)"
+        },
+        "planned_surface": "dispute_open references receiptId + settlementId; evidence = delivery output hash + receipt + settlement ledger row.",
+        "rules": [
+          "refundEligible is computed by the engine from ACTUAL cost vs retail; exposed on receipt retrieval.",
+          "No dispute_open runtime endpoint exists yet in V11.9/V12.0; contract published ahead of implementation. No readiness claim."
+        ]
+      },
+      "provider_resale": {
+        "version": "12.0.0",
+        "runtime_status": "IMPLEMENTED_TESTED (gate) / CONTRACT_ONLY (grant lifecycle)",
+        "provider_field": "resalePermission: 'granted' | 'denied' | 'unknown'",
+        "rules": [
+          "'unknown' or 'denied' => automatic commercial execution fails closed (engine preflight RESALE_PERMISSION_*).",
+          "Provider selection prefers granted+available providers; never invents resale rights.",
+          "Grant lifecycle (resale_grants table in V5 marketplace schema) is managed outside this contract set; integration pending."
+        ]
+      },
+      "receipts": {
+        "version": "12.0.0",
+        "runtime_status": "IMPLEMENTED_TESTED",
+        "shape": {
+          "receiptId": "'rcpt_' + executionKey[0:24]",
+          "tenant": "string",
+          "operation": "string",
+          "provider": "string",
+          "method": "enum(9 execution methods)",
+          "retailPriceMicros": "int",
+          "estimatedCostMicros": "int|null",
+          "actualCostMicros": "int|null",
+          "contributionMicros": "int|null",
+          "marginViolation": "bool",
+          "refundEligible": "bool",
+          "idempotencyKey": "string",
+          "settlementId": "string|null (bound at execution; V12.0 fix)",
+          "createdAt": "epoch ms"
+        },
+        "retrieval": "GET /v1/commercial/receipts/:receiptId (tenant-scoped, sanitized: no payload, no raw documents)",
+        "rules": [
+          "Completed execution replays the SAME receipt for the same order key (idempotent)."
+        ]
+      },
+      "reconciliation": {
+        "version": "12.0.0",
+        "runtime_status": "IMPLEMENTED_TESTED",
+        "surface": "POST /v1/commercial/reconcile {orderId, settlementId}",
+        "ledger_rule": "settlement.amountMicros === receipt.retailPriceMicros (integer equality); settlementId must equal the bound settlement.",
+        "error_codes": [
+          "ALREADY_RECONCILED(409, once-per-order)",
+          "NOT_DELIVERED(409)",
+          "SETTLEMENT_MISMATCH(409)",
+          "SETTLEMENT_MISSING(409)",
+          "RECEIPT_MISSING(409)"
+        ],
+        "rules": [
+          "Reconciliation is durable and one-shot per order (reconciles table)."
+        ]
+      }
+    },
+    "muse_request_mapping": {
+      "CR-1": "provider_offer + pricing contracts authoritative (Batch 02-08 provisional superseded where conflicting)",
+      "CR-2": "provider_offer.capabilities + fulfillment_submission provider interface (method enum, estimateCostMicros, resalePermission, privacyRestrictions, qualityValidate, fallbackEligible, availability)",
+      "CR-3": "OUT OF SCOPE for commercial contract set — deterministic language rules remain Muse-owned; no Qwen contract published",
+      "CR-4": "delivery_tracking + disputes + provider_resale contracts (authority/evidence/state transitions)",
+      "CR-5": "reconciliation contract + receipts retrieval CONFIRMED against implemented runtime"
+    }
+  }
+}
