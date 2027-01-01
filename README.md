@@ -5,6 +5,8 @@
 </p>
 
 # AgentNet
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-valoremfoundation-agentnet-dff4c3a4/badge.svg)](https://www.tensorblock.co/mcp/servers/github-valoremfoundation-agentnet-dff4c3a4)
+
 
 A crane operator knows which equipment can reach a job site. A contractor knows what needs lifting and when. **AgentNet connects the two**, starting with a request that a person or an AI agent can prepare.
 
